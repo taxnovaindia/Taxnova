@@ -1,0 +1,117 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaxNova</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b2560">
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#eef4ff;color:#0b2560}
+header{background:#0b2560;color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;border-bottom:4px solid #f5b81c}
+header img{width:44px;border-radius:10px}main{padding:16px;max-width:520px;margin:auto}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,select,button{box-sizing:border-box;width:100%;padding:12px;font-size:16px;border:1px solid #b8c7e6;border-radius:8px;background:#fff;color:#0b2560}
+button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}button:disabled{opacity:.5}
+.ck{display:flex;gap:8px;font-weight:400}.ck input{width:auto}[hidden]{display:none!important}#msg{font-weight:700;margin-top:14px}
+.nav{display:flex;gap:8px}.nav button{margin:0 0 8px;background:#0b2560}.card{background:#fff;border-radius:10px;padding:12px;margin-top:10px}#note{background:#fff3cd;padding:10px;border-radius:8px}.card img{width:100%}
+#bell{margin:0 0 0 auto;width:auto;position:relative;background:none;font-size:26px;padding:4px}#cnt{position:absolute;top:0;right:-2px;background:#d92d20;color:#fff;border-radius:10px;font-size:12px;padding:1px 6px}
+</style></head><body>
+<header><img src="icon-192.png" alt=""><div><b>TaxNova</b><br><small>Smart Solution For A Complex Tax World</small></div><button id="bell" aria-label="Notifications">🔔<span id="cnt" hidden></span></button></header>
+<main>
+<section id="reg" hidden>
+<label>Aapka naam</label><input id="an">
+<label>Aapka mobile number</label><input id="am" inputmode="numeric" maxlength="10">
+<label>Email (zaroori nahi)</label><input id="ae" type="email">
+<button id="save">Save karein</button></section>
+<section id="up" hidden>
+<p id="who"></p><div id="note" hidden></div>
+<div class="nav"><button id="t1">Nayi File</button><button id="t2">Meri Files</button></div>
+<div id="form">
+<label>Service</label><select id="sv"></select><input id="other" placeholder="Service ka naam likhein" hidden>
+<label>Customer naam</label><input id="cn">
+<label>Customer mobile number</label><input id="cm" inputmode="numeric" maxlength="10">
+<p id="shared"></p><div id="boxes"></div>
+<label class="ck"><input type="checkbox" id="ok">Customer ki sahmati se bhej raha hoon</label>
+<button id="send">Documents bhejein</button></div>
+<div id="hist" hidden></div></section>
+<div id="msg" role="status"></div></main>
+<script>
+const API='https://script.google.com/macros/s/AKfycbyOv8YiSkp2GefGvaMV_h0uleYPovRce_aqhU-ttZOO88WnPnBiE-dO2eRdaDzWbUG8Kw/exec';
+const $=id=>document.getElementById(id);
+const S=['ITR','PAN Card','GST Registration','GST Return','DSC','MSME Udyam','FSSAI Food Licence','Business Registration','Trademark','ISO','Project Report','Balance Sheet','Accounting','Trust NGO Registration','Other'];
+const ID=['PAN Card','Aadhaar Front','Aadhaar Back'],O=['Other 1','Other 2','Other 3','Other 4'],P='Passport Photo',B='Bank Passbook';
+const F={email:'Email ID',firm:'Firm Name',address:'Firm Address (Pincode ke saath)',loan:'Loan / CC Limit Amount',gstuser:'GST Username',gstpass:'GST Password',account:'Account number (pata ho to)'};
+const C={ITR:[[...ID,B,P,'Others'],['account']],
+'FSSAI Food Licence':[[...ID,P,...O],['email','firm','address']],
+'MSME Udyam':[[...ID,B,...O],['email','account','firm','address']],
+'GST Return':[O,['gstuser','gstpass']],
+'Project Report':[[...ID,...O],['email','firm','address']],
+'Balance Sheet':[[...ID,...O],['firm','loan']],
+'GST Registration':[[...ID,B,'Bijli Bill','Rent Agreement',P,...O],['email','account','firm','address']]};
+const cfg=()=>C[$('sv').value]||[[...ID,...O],[]];
+S.forEach(s=>$('sv').add(new Option(s)));
+function draw(){const[d,f]=cfg();$('other').hidden=$('sv').value!=='Other';
+ $('boxes').innerHTML=f.map(k=>`<label>${F[k]}</label><input id="f_${k}">`).join('')+d.map((n,i)=>`<label>${n}</label><input type="file" id="d${i}" accept="image/*,application/pdf" ${n==='Others'?'multiple':''}>`).join('')}
+$('sv').onchange=draw;draw();
+let me=null,shared=[],files=[];
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+me=get('agent');
+const call=async body=>{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({agent:me,...body})})).json();if(!r.ok)throw Error(r.error);return r};
+function show(){$('reg').hidden=!!me;$('up').hidden=!me;if(!me)return;
+ if(!me.key){me.key=crypto.randomUUID();keep('agent',me)}
+ $('who').textContent='Agent: '+me.name+' ('+me.mobile+')';load()}
+const mob=v=>/^[6-9]\d{9}$/.test(v);
+$('save').onclick=()=>{const name=$('an').value.trim(),mobile=$('am').value.trim();
+ if(!name||!mob(mobile))return $('msg').textContent='Naam aur sahi mobile number bharein';
+ me={name,mobile,email:$('ae').value.trim()};keep('agent',me);$('msg').textContent='';show()};
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+async function load(){try{files=(await call({action:'list'})).files}catch(e){return $('msg').textContent=e.message}
+ bell();
+ draws()}
+const msgOf=f=>f.customer+(f.status==='Done'?' ki file complete ho gayi. Payment karke Meri Files mein screenshot bhejein.':' ki file par kaam chal raha hai.');
+function bell(){const seen=get('seen')||{},rang=get('rang')||{},all=files.filter(f=>f.status!=='New'),unread=all.filter(f=>seen[f.id]!==f.status);
+ $('cnt').hidden=!unread.length;$('cnt').textContent=unread.length;
+ $('note').textContent='';all.forEach(f=>el('p',msgOf(f),$('note')));if(!all.length)el('p','Abhi koi notification nahi',$('note'));
+ const fresh=unread.filter(f=>rang[f.id]!==f.status);if(!fresh.length)return;
+ fresh.forEach(f=>rang[f.id]=f.status);keep('rang',rang);beep();
+ if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>fresh.forEach(f=>r.showNotification('TaxNova',{body:msgOf(f),icon:'icon-192.png',tag:f.id,renotify:true,vibrate:[200,100,200]})))}
+let ac;addEventListener('pointerdown',()=>{ac=ac||new AudioContext();ac.resume()});
+function beep(){navigator.vibrate&&navigator.vibrate(200);if(!ac)return;const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}
+$('bell').onclick=()=>{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();
+ $('note').hidden=!$('note').hidden;const s=get('seen')||{};files.forEach(f=>s[f.id]=f.status);keep('seen',s);$('cnt').hidden=true;scrollTo(0,0)};
+function draws(){const h=$('hist');h.textContent='';const n={};files.forEach(f=>n[f.service]=(n[f.service]||0)+1);
+ el('h3','Total files: '+files.length,h);el('p',Object.entries(n).map(([k,v])=>k+': '+v).join(', '),h);
+ Object.keys(n).forEach(s=>{el('h3',s,h);files.filter(f=>f.service===s).forEach(f=>{const c=el('div','',h);c.className='card';
+  el('b',f.customer,c);el('p',f.date+' | '+f.status+(f.paid?' | Screenshot bhej diya':''),c);
+  if(f.status==='Done'&&!f.paid){const q=el('img','',c);q.src='qr.jpg';q.alt='Payment QR';el('p','UPI ID: Q189652357@ybl. Payment karke screenshot yahan bhejein:',c);
+   const i=el('input','',c);i.type='file';i.accept='image/*';
+   i.onchange=async()=>{$('msg').textContent='Screenshot bhej rahe hain…';try{await call({action:'pay',id:f.id,file:await pack(i.files[0],'pay')});$('msg').textContent='Screenshot mil gaya';load()}catch(e){$('msg').textContent=e.message}}}})})}
+function tab(t){$('form').hidden=t;$('hist').hidden=!t;if(t)load()}
+$('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
+async function shrink(file,max){const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');
+ c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
+ return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob)});
+async function pack(file,type){
+ let img=file.type.startsWith('image/'),big=file,thumb='';
+ if(img)try{big=await shrink(file,2200);thumb=await b64(await shrink(file,999))}catch(e){big=file;thumb='';
+  if(!file.size||file.size>8e6)throw Error(file.name+' kharab ya bahut badi hai, uska screenshot lekar lagayein')}
+ return{type,mime:big.type,name:file.name,data:await b64(big),thumb}}
+$('send').onclick=async()=>{
+ const service=$('sv').value==='Other'?$('other').value.trim():$('sv').value;
+ const[d,f]=cfg(),list=shared.map(x=>[x,'auto']),fields={};
+ d.forEach((n,i)=>[...$('d'+i).files].forEach(x=>list.push([x,n])));
+ f.forEach(k=>fields[k]=$('f_'+k).value.trim());
+ const gst=service==='GST Return';
+ if(!service||!$('cn').value.trim()&&gst||!gst&&!mob($('cm').value)||!gst&&!list.length||gst&&(!fields.gstuser||!fields.gstpass)||!$('ok').checked)
+  return $('msg').textContent='Zaroori details, documents aur sahmati tick check karein';
+ $('send').disabled=true;$('msg').textContent='Bhej rahe hain, app band na karein…';
+ try{const up=[];for(const[x,t]of list)up.push(await pack(x,t));
+  const r=await call({service,mobile:$('cm').value,customer:$('cn').value.trim(),account:fields.account,fields,files:up});
+  await caches.delete('shared');shared=[];$('shared').textContent='';$('cn').value=$('cm').value='';$('ok').checked=false;draw();
+  $('msg').textContent='Bhej diya. Serial number: '+r.serial;load();
+ }catch(e){$('msg').textContent='Nahi gaya: '+e.message}
+ $('send').disabled=false};
+(async()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+ if(location.search.includes('shared')){const c=await caches.open('shared');
+  for(const k of await c.keys()){const r=await c.match(k);shared.push(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}))}
+  $('shared').textContent=shared.length+' file WhatsApp se aa gayi hain'}
+ show();setInterval(()=>{if(me&&!document.hidden)load()},20000);document.onvisibilitychange=()=>{if(me&&!document.hidden)load()}})();
+</script></body></html>
