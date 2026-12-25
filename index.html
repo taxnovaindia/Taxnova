@@ -10,8 +10,9 @@ input,select,button{box-sizing:border-box;width:100%;padding:12px;font-size:16px
 button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}button:disabled{opacity:.5}
 .ck{display:flex;gap:8px;font-weight:400}.ck input{width:auto}[hidden]{display:none!important}#msg{font-weight:700;margin-top:14px}
 .nav{display:flex;gap:8px}.nav button{margin:0 0 8px;background:#0b2560}.card{background:#fff;border-radius:10px;padding:12px;margin-top:10px}#note{background:#fff3cd;padding:10px;border-radius:8px}.card img{width:100%}
+#bell{margin:0 0 0 auto;width:auto;position:relative;background:none;font-size:26px;padding:4px}#cnt{position:absolute;top:0;right:-2px;background:#d92d20;color:#fff;border-radius:10px;font-size:12px;padding:1px 6px}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><b>TaxNova</b><br><small>Smart Solution For A Complex Tax World</small></div></header>
+<header><img src="icon-192.png" alt=""><div><b>TaxNova</b><br><small>Smart Solution For A Complex Tax World</small></div><button id="bell" aria-label="Notifications">🔔<span id="cnt" hidden></span></button></header>
 <main>
 <section id="reg" hidden>
 <label>Aapka naam</label><input id="an">
@@ -62,10 +63,19 @@ $('save').onclick=()=>{const name=$('an').value.trim(),mobile=$('am').value.trim
  me={name,mobile,email:$('ae').value.trim()};keep('agent',me);$('msg').textContent='';show()};
 const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
 async function load(){try{files=(await call({action:'list'})).files}catch(e){return $('msg').textContent=e.message}
- const seen=get('seen')||{},news=files.filter(f=>f.status!=='New'&&seen[f.id]!==f.status);
- $('note').hidden=!news.length;$('note').textContent='';
- news.forEach(f=>el('p',f.customer+(f.status==='Done'?': File complete ho gayi. Payment karke screenshot bhejein.':': File par kaam chal raha hai.'),$('note')));
+ bell();
  draws()}
+const msgOf=f=>f.customer+(f.status==='Done'?' ki file complete ho gayi. Payment karke Meri Files mein screenshot bhejein.':' ki file par kaam chal raha hai.');
+function bell(){const seen=get('seen')||{},rang=get('rang')||{},all=files.filter(f=>f.status!=='New'),unread=all.filter(f=>seen[f.id]!==f.status);
+ $('cnt').hidden=!unread.length;$('cnt').textContent=unread.length;
+ $('note').textContent='';all.forEach(f=>el('p',msgOf(f),$('note')));if(!all.length)el('p','Abhi koi notification nahi',$('note'));
+ const fresh=unread.filter(f=>rang[f.id]!==f.status);if(!fresh.length)return;
+ fresh.forEach(f=>rang[f.id]=f.status);keep('rang',rang);beep();
+ if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>fresh.forEach(f=>r.showNotification('TaxNova',{body:msgOf(f),icon:'icon-192.png',tag:f.id,renotify:true,vibrate:[200,100,200]})))}
+let ac;addEventListener('pointerdown',()=>{ac=ac||new AudioContext();ac.resume()});
+function beep(){navigator.vibrate&&navigator.vibrate(200);if(!ac)return;const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}
+$('bell').onclick=()=>{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();
+ $('note').hidden=!$('note').hidden;const s=get('seen')||{};files.forEach(f=>s[f.id]=f.status);keep('seen',s);$('cnt').hidden=true;scrollTo(0,0)};
 function draws(){const h=$('hist');h.textContent='';const n={};files.forEach(f=>n[f.service]=(n[f.service]||0)+1);
  el('h3','Total files: '+files.length,h);el('p',Object.entries(n).map(([k,v])=>k+': '+v).join(', '),h);
  Object.keys(n).forEach(s=>{el('h3',s,h);files.filter(f=>f.service===s).forEach(f=>{const c=el('div','',h);c.className='card';
@@ -73,15 +83,17 @@ function draws(){const h=$('hist');h.textContent='';const n={};files.forEach(f=>
   if(f.status==='Done'&&!f.paid){const q=el('img','',c);q.src='qr.jpg';q.alt='Payment QR';el('p','UPI ID: Q189652357@ybl. Payment karke screenshot yahan bhejein:',c);
    const i=el('input','',c);i.type='file';i.accept='image/*';
    i.onchange=async()=>{$('msg').textContent='Screenshot bhej rahe hain…';try{await call({action:'pay',id:f.id,file:await pack(i.files[0],'pay')});$('msg').textContent='Screenshot mil gaya';load()}catch(e){$('msg').textContent=e.message}}}})})}
-function tab(t){$('form').hidden=t;$('hist').hidden=!t;if(t){const s=get('seen')||{};files.forEach(f=>s[f.id]=f.status);keep('seen',s);load()}}
+function tab(t){$('form').hidden=t;$('hist').hidden=!t;if(t)load()}
 $('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
 async function shrink(file,max){const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');
  c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
  return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
 const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob)});
 async function pack(file,type){
- const img=file.type.startsWith('image/'),big=img?await shrink(file,2200):file;
- return{type,mime:big.type,name:file.name,data:await b64(big),thumb:img?await b64(await shrink(file,999)):''}}
+ let img=file.type.startsWith('image/'),big=file,thumb='';
+ if(img)try{big=await shrink(file,2200);thumb=await b64(await shrink(file,999))}catch(e){big=file;thumb='';
+  if(!file.size||file.size>8e6)throw Error(file.name+' kharab ya bahut badi hai, uska screenshot lekar lagayein')}
+ return{type,mime:big.type,name:file.name,data:await b64(big),thumb}}
 $('send').onclick=async()=>{
  const service=$('sv').value==='Other'?$('other').value.trim():$('sv').value;
  const[d,f]=cfg(),list=shared.map(x=>[x,'auto']),fields={};
@@ -101,5 +113,5 @@ $('send').onclick=async()=>{
  if(location.search.includes('shared')){const c=await caches.open('shared');
   for(const k of await c.keys()){const r=await c.match(k);shared.push(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}))}
   $('shared').textContent=shared.length+' file WhatsApp se aa gayi hain'}
- show();setInterval(()=>{if(me&&!document.hidden)load()},60000)})();
+ show();setInterval(()=>{if(me&&!document.hidden)load()},20000);document.onvisibilitychange=()=>{if(me&&!document.hidden)load()}})();
 </script></body></html>
