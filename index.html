@@ -94,15 +94,16 @@ let ac;addEventListener('pointerdown',()=>{ac=ac||new AudioContext();ac.resume()
 function beep(){navigator.vibrate&&navigator.vibrate(200);if(!ac)return;const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}
 $('bell').onclick=()=>{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();
  $('note').hidden=!$('note').hidden;const s=get('seen')||{};files.forEach(f=>s[f.id]=f.status);keep('seen',s);$('cnt').hidden=true;scrollTo(0,0)};
-let last='';
+let last='',pending=null;
 function draws(){const h=$('hist');h.textContent='';const n={};files.forEach(f=>n[f.service]=(n[f.service]||0)+1);
  el('h3','Total files: '+files.length,h);el('p',Object.entries(n).map(([k,v])=>k+': '+v).join(', '),h);
  Object.keys(n).forEach(s=>{el('h3',s,h);files.filter(f=>f.service===s).forEach(f=>{const c=el('div','',h);c.className='card';
   el('b',f.customer,c);el('p',f.date+' | '+f.status+(f.paid?' | Screenshot bhej diya':''),c);
   if(f.paid&&f.pdf){el('p','✅ Aapki file complete hokar aa gayi hai',c);const p=el('button','📄 PDF dekhein',c);p.onclick=()=>showPdfs(f,c,p)}
   if(!f.paid&&f.pdf)el('p','🔒 Payment confirm hone ke baad PDF khulegi',c);
-  if(f.status==='Done'&&!f.paid){const q=el('img','',c);q.src='qr.jpg';q.alt='Payment QR';const l=el('a','👉 💳 Pay karne ke liye yahan click karein',c);l.href='upi://pay?pa=Q189652357@ybl&pn=PhonePe&mode=02';l.className='pay';el('p','UPI ID: Q189652357@ybl',c);
+  if(f.status==='Done'&&!f.paid){const q=el('img','',c);q.src='qr.jpg';q.alt='Payment QR';const l=el('a','👉 💳 Pay karne ke liye yahan click karein',c);l.href='upi://pay?pa=Q189652357@ybl&pn=PhonePe&mode=02';l.className='pay';l.onclick=()=>{pending=f.id};el('p','UPI ID: Q189652357@ybl',c);
    if(f.claimed)el('p','⏳ Payment confirm ki ja rahi hai',c);
+   else if(!get('tap_'+f.id)){const s=el('p','QR scan karke payment ki? Yahan tap karein',c);s.style.cssText='font-size:13px;text-decoration:underline;text-align:center';s.onclick=()=>{keep('tap_'+f.id,1);last='';draws()}}
    else{const k=el('button','✅ Maine payment kar di',c);k.onclick=async()=>{busy('TaxNova ko bata rahe hain…');try{await call({action:'claim',id:f.id});await load()}catch(e){pop(e.message,'#d92d20')}busy()}}}
  })})}
 async function showPdfs(f,card,btn){btn.disabled=true;$('msg').textContent='PDF dhoondh rahe hain…';
@@ -143,5 +144,5 @@ $('send').onclick=async()=>{
  if(location.search.includes('shared')){const c=await caches.open('shared');
   for(const k of await c.keys()){const r=await c.match(k);shared.push(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}))}
   $('shared').textContent=shared.length+' file WhatsApp se aa gayi hain'}
- show();setInterval(()=>{if(me&&!document.hidden)load()},20000);document.onvisibilitychange=()=>{if(me&&!document.hidden)load()}})();
+ show();setInterval(()=>{if(me&&!document.hidden)load()},20000);document.onvisibilitychange=()=>{if(document.hidden){if(pending){keep('tap_'+pending,1);pending=null;last=''}}else if(me)load()}})();
 </script></body></html>
