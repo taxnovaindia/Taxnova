@@ -10,11 +10,18 @@ input,select,button{box-sizing:border-box;width:100%;padding:12px;font-size:16px
 button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}button:disabled{opacity:.5}
 .ck{display:flex;gap:8px;font-weight:400}.ck input{width:auto}[hidden]{display:none!important}#msg{font-weight:700;margin-top:14px}
 .nav{display:flex;gap:8px}.nav button{margin:0 0 8px;background:#0b2560}.card{background:#fff;border-radius:10px;padding:12px;margin-top:10px}#note{background:#fff3cd;padding:10px;border-radius:8px}.card img{width:100%}
-#bell{margin:0 0 0 auto;width:auto;position:relative;background:none;font-size:26px;padding:4px}#cnt{position:absolute;top:0;right:-2px;background:#d92d20;color:#fff;border-radius:10px;font-size:12px;padding:1px 6px}
+#abt{margin:0 0 0 auto;width:auto;flex:none;background:none;padding:0;font-size:10px;font-weight:600;line-height:1.3}header #abt img{width:40px;height:40px;border-radius:50%;border:2px solid #f5b81c;background:#fff;display:block;margin:0 auto 3px}header>div{min-width:0}header #bell{flex:none}#pop{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px}#pop div{background:#fff;border-radius:12px;padding:20px;max-width:360px;width:100%;text-align:center}#bell{margin:0;width:auto;position:relative;background:none;font-size:26px;padding:4px}#cnt{position:absolute;top:0;right:-2px;background:#d92d20;color:#fff;border-radius:10px;font-size:12px;padding:1px 6px}
 .pay{display:block;text-align:center;background:#0b2560;color:#fff;padding:12px;border-radius:8px;font-weight:700;text-decoration:none}
 </style></head><body>
-<header><img src="icon-192.png" alt=""><div><b>TaxNova</b><br><small>Smart Solution For A Complex Tax World</small></div><button id="bell" aria-label="Notifications">🔔<span id="cnt" hidden></span></button></header>
+<header><img src="icon-192.png" alt=""><div><b>TaxNova</b><br><small>Smart Solution For A Complex Tax World</small></div><button id="abt"><img src="icon-192.png" alt="TaxNova"><span>Company Profile<br>(Detail)</span></button><button id="bell" aria-label="Notifications">🔔<span id="cnt" hidden></span></button></header>
 <main>
+<section id="about" class="card" hidden><h2>TaxNova</h2><p><b>Smart Solution For A Complex Tax World</b><br>Your Trust, Our Responsibility</p>
+<p>TaxNova ek Tax &amp; Business Consultancy hai, Jaipur, Rajasthan se. Pan India services.</p>
+<h3>Personal &amp; Tax Services</h3><p>Income Tax Return (ITR), PAN Card Services, GST Registration &amp; Returns, Digital Signature (DSC)</p>
+<h3>Business Services</h3><p>MSME / Udyam Registration, FSSAI Registration, Business Registration, Trademark &amp; ISO</p>
+<h3>Documentation &amp; Other</h3><p>Project Report &amp; Balance Sheet, Accounting, Trust &amp; NGO Registration, Other Online Services</p>
+<h3>Kaam kaise hota hai</h3><ol><li>Service chunkar documents bhejein</li><li>Status aur notification app mein dekhein</li><li>File complete hone par payment karke screenshot bhejein</li><li>PDF app mein download karein</li></ol>
+<p><a class="pay" href="tel:+917665694480">📞 Call: 76656 94480</a></p><p><a class="pay" href="https://wa.me/917665694480">💬 WhatsApp karein</a></p></section>
 <section id="reg" hidden>
 <label>Aapka naam</label><input id="an">
 <label>Aapka mobile number</label><input id="am" inputmode="numeric" maxlength="10">
@@ -55,6 +62,9 @@ let me=null,shared=[],files=[];
 const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 me=get('agent');
+function pop(text,color,btn,fn){const o=el('div','',document.body);o.id='pop';const d=el('div','',o);const p=el('p',text,d);p.style.color=color;p.style.fontWeight=700;
+ if(btn){const b=el('button',btn,d);b.onclick=()=>{o.remove();fn()}}const x=el('button','Band karein',d);x.style.background='#0b2560';x.onclick=()=>o.remove()}
+$('abt').onclick=()=>{$('about').hidden=!$('about').hidden;scrollTo(0,0)};
 const call=async body=>{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({agent:me,...body})})).json();if(!r.ok)throw Error(r.error);return r};
 function show(){$('reg').hidden=!!me;$('up').hidden=!me;if(!me)return;
  if(!me.key){me.key=crypto.randomUUID();keep('agent',me)}
@@ -66,6 +76,8 @@ $('save').onclick=()=>{const name=$('an').value.trim(),mobile=$('am').value.trim
 const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
 async function load(){try{files=(await call({action:'list'})).files}catch(e){return $('msg').textContent=e.message}
  bell();
+ const got=get('pdfseen')||{},nf=files.find(f=>f.paid&&f.pdf&&got[f.id]!==f.pdf);
+ if(nf&&!$('pop')){got[nf.id]=nf.pdf;keep('pdfseen',got);beep();pop(nf.customer+': Aapki file complete hokar aa gayi hai','#17883f','📄 PDF dekhein',()=>tab(true))}
  const sig=JSON.stringify(files);if(sig!==last){last=sig;draws()}}
 const msgOf=f=>f.customer+(f.status==='Done'?' ki file complete ho gayi. Payment karke Meri Files mein screenshot bhejein.':' ki file par kaam chal raha hai.');
 function bell(){const seen=get('seen')||{},rang=get('rang')||{},all=files.filter(f=>f.status!=='New'),unread=all.filter(f=>seen[f.id]!==f.status);
@@ -83,10 +95,11 @@ function draws(){const h=$('hist');h.textContent='';const n={};files.forEach(f=>
  el('h3','Total files: '+files.length,h);el('p',Object.entries(n).map(([k,v])=>k+': '+v).join(', '),h);
  Object.keys(n).forEach(s=>{el('h3',s,h);files.filter(f=>f.service===s).forEach(f=>{const c=el('div','',h);c.className='card';
   el('b',f.customer,c);el('p',f.date+' | '+f.status+(f.paid?' | Screenshot bhej diya':''),c);
-  if(f.status!=='New'){const p=el('button','📄 PDF dekhein',c);p.onclick=()=>showPdfs(f,c,p)}
+  if(f.paid&&f.pdf){el('p','✅ Aapki file complete hokar aa gayi hai',c);const p=el('button','📄 PDF dekhein',c);p.onclick=()=>showPdfs(f,c,p)}
+  if(!f.paid&&f.pdf)el('p','🔒 Payment screenshot bhejne ke baad PDF khulegi',c);
   if(f.status==='Done'&&!f.paid){const q=el('img','',c);q.src='qr.jpg';q.alt='Payment QR';const l=el('a','👉 💳 Pay karne ke liye yahan click karein',c);l.href='upi://pay?pa=Q189652357@ybl&pn=PhonePe&mode=02';l.className='pay';el('p','UPI ID: Q189652357@ybl. Payment karke screenshot yahan bhejein:',c);
    const i=el('input','',c);i.type='file';i.accept='image/*';
-   i.onchange=async()=>{$('msg').textContent='Screenshot bhej rahe hain…';try{await call({action:'pay',id:f.id,file:await pack(i.files[0],'pay')});$('msg').textContent='Screenshot mil gaya';load()}catch(e){$('msg').textContent=e.message}}}})})}
+   i.onchange=async()=>{$('msg').textContent='Screenshot bhej rahe hain…';try{await call({action:'pay',id:f.id,file:await pack(i.files[0],'pay')});$('msg').textContent='';pop('✅ Screenshot mil gaya. PDF aate hi yahan bata denge.','#17883f');load()}catch(e){$('msg').textContent='';pop(e.message,'#d92d20');i.value=''}}}})})}
 async function showPdfs(f,card,btn){btn.disabled=true;$('msg').textContent='PDF dhoondh rahe hain…';
  try{const{list}=await call({action:'pdfs',id:f.id});$('msg').textContent=list.length?'':'Abhi PDF nahi aayi';
   card.querySelectorAll('.pdf').forEach(x=>x.remove());
@@ -104,8 +117,8 @@ const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result
 async function pack(file,type){
  let img=file.type.startsWith('image/'),big=file,thumb='';
  if(img)try{big=await shrink(file,2200);thumb=await b64(await shrink(file,999))}catch(e){big=file;thumb='';
-  if(!file.size||file.size>25e6)throw Error(file.name+' kharab ya bahut badi hai, uska screenshot lekar lagayein')}
- return{type,mime:big.type,name:file.name,data:await b64(big),thumb}}
+  if(!file.size||file.size>35e6)throw Error(file.name+' kharab ya bahut badi hai, uska screenshot lekar lagayein')}
+ return{type,mime:big.type||(/pdf$/i.test(file.name)?'application/pdf':'image/jpeg'),name:file.name,data:await b64(big),thumb}}
 $('send').onclick=async()=>{
  const service=$('sv').value==='Other'?$('other').value.trim():$('sv').value;
  const[d,f]=cfg(),list=shared.map(x=>[x,'auto']),fields={};
