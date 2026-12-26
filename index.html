@@ -21,7 +21,7 @@ button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}bu
 <h3>Personal &amp; Tax Services</h3><p>Income Tax Return (ITR), PAN Card Services, GST Registration &amp; Returns, Digital Signature (DSC)</p>
 <h3>Business Services</h3><p>MSME / Udyam Registration, FSSAI Registration, Business Registration, Trademark &amp; ISO</p>
 <h3>Documentation &amp; Other</h3><p>Project Report &amp; Balance Sheet, Accounting, Trust &amp; NGO Registration, Other Online Services</p>
-<h3>Kaam kaise hota hai</h3><ol><li>Service chunkar documents bhejein</li><li>Status aur notification app mein dekhein</li><li>File complete hone par payment karke screenshot bhejein</li><li>PDF app mein download karein</li></ol>
+<h3>Kaam kaise hota hai</h3><ol><li>Service chunkar documents bhejein</li><li>Status aur notification app mein dekhein</li><li>File complete hone par payment karein</li><li>PDF app mein download karein</li></ol>
 <p><a class="pay" href="tel:+917665694480">📞 Call: 76656 94480</a></p><p><a class="pay" href="https://wa.me/917665694480">💬 WhatsApp karein</a></p></section>
 <section id="reg" hidden>
 <label>Aapka naam</label><input id="an">
@@ -78,10 +78,12 @@ $('save').onclick=()=>{const name=$('an').value.trim(),mobile=$('am').value.trim
 const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
 async function load(){try{files=(await call({action:'list'})).files}catch(e){return $('msg').textContent=e.message}
  bell();
+ const ps=get('paidseen')||{},np=files.find(f=>f.paid&&!ps[f.id]);
+ if(np&&!$('pop')){ps[np.id]=1;keep('paidseen',ps);beep();pop('✅ '+np.customer+': Aapka payment safaltapoorvak mil gaya','#17883f')}
  const got=get('pdfseen')||{},nf=files.find(f=>f.paid&&f.pdf&&got[f.id]!==f.pdf);
  if(nf&&!$('pop')){got[nf.id]=nf.pdf;keep('pdfseen',got);beep();pop(nf.customer+': Aapki file complete hokar aa gayi hai','#17883f','📄 PDF dekhein',()=>tab(true))}
  const sig=JSON.stringify(files);if(sig!==last){last=sig;draws()}}
-const msgOf=f=>f.customer+(f.status==='Done'?' ki file complete ho gayi. Payment karke Meri Files mein screenshot bhejein.':' ki file par kaam chal raha hai.');
+const msgOf=f=>f.customer+(f.status==='Done'?' ki file complete ho gayi. Meri Files mein payment karein.':' ki file par kaam chal raha hai.');
 function bell(){const seen=get('seen')||{},rang=get('rang')||{},all=files.filter(f=>f.status!=='New'),unread=all.filter(f=>seen[f.id]!==f.status);
  $('cnt').hidden=!unread.length;$('cnt').textContent=unread.length;
  $('note').textContent='';all.forEach(f=>el('p',msgOf(f),$('note')));if(!all.length)el('p','Abhi koi notification nahi',$('note'));
@@ -98,10 +100,11 @@ function draws(){const h=$('hist');h.textContent='';const n={};files.forEach(f=>
  Object.keys(n).forEach(s=>{el('h3',s,h);files.filter(f=>f.service===s).forEach(f=>{const c=el('div','',h);c.className='card';
   el('b',f.customer,c);el('p',f.date+' | '+f.status+(f.paid?' | Screenshot bhej diya':''),c);
   if(f.paid&&f.pdf){el('p','✅ Aapki file complete hokar aa gayi hai',c);const p=el('button','📄 PDF dekhein',c);p.onclick=()=>showPdfs(f,c,p)}
-  if(!f.paid&&f.pdf)el('p','🔒 Payment screenshot bhejne ke baad PDF khulegi',c);
-  if(f.status==='Done'&&!f.paid){const q=el('img','',c);q.src='qr.jpg';q.alt='Payment QR';const l=el('a','👉 💳 Pay karne ke liye yahan click karein',c);l.href='upi://pay?pa=Q189652357@ybl&pn=PhonePe&mode=02';l.className='pay';el('p','UPI ID: Q189652357@ybl. Payment karke screenshot yahan bhejein:',c);
-   const i=el('input','',c);i.type='file';i.accept='image/*';
-   i.onchange=async()=>{busy('Aapka screenshot check ho raha hai, kripya rukein…');try{await call({action:'pay',id:f.id,file:await pack(i.files[0],'pay')});busy();$('msg').textContent='';pop('✅ Screenshot mil gaya. PDF aate hi yahan bata denge.','#17883f');load()}catch(e){busy();$('msg').textContent='';pop(e.message,'#d92d20');i.value=''}}}})})}
+  if(!f.paid&&f.pdf)el('p','🔒 Payment confirm hone ke baad PDF khulegi',c);
+  if(f.status==='Done'&&!f.paid){const q=el('img','',c);q.src='qr.jpg';q.alt='Payment QR';const l=el('a','👉 💳 Pay karne ke liye yahan click karein',c);l.href='upi://pay?pa=Q189652357@ybl&pn=PhonePe&mode=02';l.className='pay';el('p','UPI ID: Q189652357@ybl',c);
+   if(f.claimed)el('p','⏳ Payment confirm ki ja rahi hai',c);
+   else{const k=el('button','✅ Maine payment kar di',c);k.onclick=async()=>{busy('TaxNova ko bata rahe hain…');try{await call({action:'claim',id:f.id});await load()}catch(e){pop(e.message,'#d92d20')}busy()}}}
+ })})}
 async function showPdfs(f,card,btn){btn.disabled=true;$('msg').textContent='PDF dhoondh rahe hain…';
  try{const{list}=await call({action:'pdfs',id:f.id});$('msg').textContent=list.length?'':'Abhi PDF nahi aayi';
   card.querySelectorAll('.pdf').forEach(x=>x.remove());
