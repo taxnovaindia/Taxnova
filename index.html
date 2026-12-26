@@ -37,18 +37,19 @@ const API='https://script.google.com/macros/s/AKfycbyOv8YiSkp2GefGvaMV_h0uleYPov
 const $=id=>document.getElementById(id);
 const S=['ITR','PAN Card','GST Registration','GST Return','DSC','MSME Udyam','FSSAI Food Licence','Business Registration','Trademark','ISO','Project Report','Balance Sheet','Accounting','Trust NGO Registration','Other'];
 const ID=['PAN Card','Aadhaar Front','Aadhaar Back'],O=['Other 1','Other 2','Other 3','Other 4'],P='Passport Photo',B='Bank Passbook';
-const F={email:'Email ID',firm:'Firm Name',address:'Firm Address (Pincode ke saath)',loan:'Loan / CC Limit Amount',gstuser:'GST Username',gstpass:'GST Password',account:'Account number (pata ho to)'};
-const C={ITR:[[...ID,B,P,'Others'],['account']],
+const F={email:'Email ID',firm:'Firm Name',address:'Firm Address (Pincode ke saath)',loan:'Loan / CC Limit Amount',gstuser:'GST Username',gstpass:'GST Password',account:'Account number (pata ho to)',itr:'Kaunsi ITR chahiye',income:'Kitni income dikhani hai',years:'Kitne saal ki ITR'};
+const C={ITR:[[...ID,B,P,'Others'],['itr','income','years','account']],
 'FSSAI Food Licence':[[...ID,P,...O],['email','firm','address']],
 'MSME Udyam':[[...ID,B,...O],['email','account','firm','address']],
 'GST Return':[O,['gstuser','gstpass']],
 'Project Report':[[...ID,...O],['email','firm','address']],
 'Balance Sheet':[[...ID,...O],['firm','loan']],
 'GST Registration':[[...ID,B,'Bijli Bill','Rent Agreement',P,...O],['email','account','firm','address']]};
+const PICK={itr:['Pata nahi','ITR-1','ITR-2','ITR-3','ITR-4','ITR-5','ITR-6','ITR-7'],years:[1,2,3,4,5]};
 const cfg=()=>C[$('sv').value]||[[...ID,...O],[]];
 S.forEach(s=>$('sv').add(new Option(s)));
 function draw(){const[d,f]=cfg();$('other').hidden=$('sv').value!=='Other';
- $('boxes').innerHTML=f.map(k=>`<label>${F[k]}</label><input id="f_${k}">`).join('')+d.map((n,i)=>`<label>${n}</label><input type="file" id="d${i}" accept="image/*,application/pdf" ${n==='Others'?'multiple':''}>`).join('')}
+ $('boxes').innerHTML=f.map(k=>`<label>${F[k]}</label>`+(PICK[k]?`<select id="f_${k}">${PICK[k].map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="f_${k}">`)).join('')+d.map((n,i)=>`<label>${n}</label><input type="file" id="d${i}" accept="image/*,application/pdf" ${n==='Others'?'multiple':''}>`).join('')}
 $('sv').onchange=draw;draw();
 let me=null,shared=[],files=[];
 const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
