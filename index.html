@@ -30,7 +30,7 @@ button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}bu
 <label>Email (zaroori nahi)</label><input id="ae" type="email">
 <button id="save">Save karein</button></section>
 <section id="up" hidden>
-<p id="who"></p><div id="note" hidden></div>
+<p id="who"></p><button id="pn" hidden>🔔 Phone notification chalu karein</button><div id="note" hidden></div>
 <div class="nav"><button id="t1">Nayi File</button><button id="t2">Meri Files</button></div>
 <div id="form">
 <label>Service</label><select id="sv"></select><input id="other" placeholder="Service ka naam likhein" hidden>
@@ -70,8 +70,23 @@ function pop(text,color,btn,fn){const o=el('div','',document.body);o.id='pop';co
 $('abt').onclick=()=>{$('about').hidden=!$('about').hidden;scrollTo(0,0)};
 function busy(text){$('busy')?.remove();if(!text)return;const o=el('div','',document.body);o.id='busy';const d=el('div','',o);el('div','',d).className='spin';el('p',text,d)}
 const call=async body=>{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({agent:me,...body})})).json();if(!r.ok)throw Error(r.error);return r};
+
+// phone band app notification
+const FB={apiKey:'AIzaSyD5GziNG-WLZfHqqYhvJ9Bs2Zc6WynZFwY',projectId:'tex-nova',messagingSenderId:'849296129371',appId:'1:849296129371:web:4c82c6fa57ccbe4974ee7e'};
+const VAPID='BNds_0XhpUfGGsPmzy5BRwcbLI4uOK01NP2H1jboV8eaYKV3zWSdrSaHc-uSnXSnaKcorg600TKyk9JVpyTFkdQ';
+const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+async function setupPush(){if(!window.Notification||Notification.permission!=='granted'||window.pushDone)return;window.pushDone=true;
+ try{const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await addScript(base+'app-compat.js');await addScript(base+'messaging-compat.js');
+  let token=localStorage.getItem('push_agent');
+  if(!token){await new Promise(r=>{const q=indexedDB.deleteDatabase('firebase-messaging-database');q.onsuccess=q.onerror=q.onblocked=r})}
+  firebase.initializeApp(FB);const reg=await navigator.serviceWorker.ready;
+  if(!token)token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
+  await call({action:'push',token});localStorage.setItem('push_agent',token)
+ }catch(e){window.pushDone=false;console.log(e)}}
+async function askPush(){if(window.Notification&&Notification.permission==='default')await Notification.requestPermission();await setupPush()}
 function show(){$('reg').hidden=!!me;$('up').hidden=!me;if(!me)return;
  if(!me.key){me.key=crypto.randomUUID();keep('agent',me)}
+ $('pn').hidden=!window.Notification||Notification.permission!=='default';setupPush();
  $('who').textContent='Agent: '+me.name+' ('+me.mobile+')';load()}
 const mob=v=>/^[6-9]\d{9}$/.test(v);
 $('save').onclick=()=>{const name=$('an').value.trim(),mobile=$('am').value.trim();
@@ -117,6 +132,7 @@ async function showPdfs(f,card,btn){btn.disabled=true;$('msg').textContent='PDF 
    catch(e){$('msg').textContent=e.message}}})}catch(e){$('msg').textContent=e.message}
  btn.disabled=false}
 function tab(t){$('form').hidden=t;$('hist').hidden=!t;if(t)load()}
+$('pn').onclick=async()=>{await askPush();$('pn').hidden=true};
 $('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
 async function shrink(file,max){const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');
  c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);

@@ -9,3 +9,8 @@ self.addEventListener('fetch',e=>{
   })());
  }
 });
+
+self.addEventListener('push',e=>{let d={};try{d=e.data.json().data||{}}catch(x){}
+ e.waitUntil(self.registration.showNotification('TaxNova',{body:d.body||'Naya update',tag:d.tag,renotify:!!d.tag,icon:'icon-192.png',badge:'icon-192.png',vibrate:[300,100,300],requireInteraction:true}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();
+ e.waitUntil(self.clients.matchAll({type:'window'}).then(l=>{const c=l.find(x=>x.url.startsWith(self.registration.scope));return c?c.focus():self.clients.openWindow(self.registration.scope)}))});
