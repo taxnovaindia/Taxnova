@@ -14,6 +14,10 @@ button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}bu
 .pay{display:block;text-align:center;background:#0b2560;color:#fff;padding:12px;border-radius:8px;font-weight:700;text-decoration:none}
 .spin{width:54px;height:54px;border:6px solid #d6e6ff;border-top-color:#17883f;border-radius:50%;margin:0 auto 12px;animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}#busy{position:fixed;inset:0;background:#0009;z-index:9;display:flex;align-items:center;justify-content:center}#busy>div{background:#fff;border-radius:12px;padding:24px;text-align:center;font-weight:700;max-width:280px}
 @media (pointer:fine){main{max-width:640px}input[type=file]{border:2px dashed #0b2560;padding:22px;cursor:pointer}#boxes label::after{content:' (yahan file drag karke chhodein)';font-weight:400;font-size:13px}}
+#panel{position:fixed;inset:0;z-index:8;background:#eef4ff;overflow-y:auto;animation:in .25s ease-out}@keyframes in{from{transform:translateX(100%)}}
+#ph{position:sticky;top:0;display:flex;align-items:center;gap:12px;background:#0b2560;color:#fff;padding:14px;font-size:20px;font-weight:700}
+#panel #back{width:auto;margin:0;padding:4px 14px;background:none;color:#fff;border:0;font-size:26px}
+#panel #note{display:block;background:none;padding:12px;max-width:560px;margin:auto}#note>*{display:block;background:#fff;color:#0b2560;border-left:5px solid #17883f;border-radius:10px;padding:14px;margin:0 0 10px}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>TaxNova</b><br><small>Smart Solution For A Complex Tax World</small></div><button id="abt"><img src="icon-192.png" alt="TaxNova"><span>Company Profile<br>(Detail)</span></button><button id="bell" aria-label="Notifications">🔔<span id="cnt" hidden></span></button></header>
 <main>
@@ -30,7 +34,7 @@ button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}bu
 <label>Email (zaroori nahi)</label><input id="ae" type="email">
 <button id="save">Save karein</button></section>
 <section id="up" hidden>
-<p id="who"></p><button id="pn" hidden>🔔 Phone notification chalu karein</button><div id="note" hidden></div>
+<p id="who"></p><button id="pn" hidden>🔔 Phone notification chalu karein</button>
 <div class="nav"><button id="t1">Nayi File</button><button id="t2">Meri Files</button></div>
 <div id="form">
 <label>Service</label><select id="sv"></select><input id="other" placeholder="Service ka naam likhein" hidden>
@@ -41,13 +45,14 @@ button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}bu
 <button id="send">Documents bhejein</button></div>
 <div id="hist" hidden></div></section>
 <div id="msg" role="status"></div></main>
+<div id="panel" hidden><div id="ph"><button id="back" aria-label="Wapas">←</button>Notifications</div><div id="note"></div></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbyOv8YiSkp2GefGvaMV_h0uleYPovRce_aqhU-ttZOO88WnPnBiE-dO2eRdaDzWbUG8Kw/exec';
 const $=id=>document.getElementById(id);
 const S=['ITR','PAN Card','GST Registration','GST Return','DSC','MSME Udyam','FSSAI Food Licence','Business Registration','Trademark','ISO','Project Report','Balance Sheet','Accounting','Trust NGO Registration','Other'];
 const ID=['PAN Card','Aadhaar Front','Aadhaar Back'],O=['Other 1','Other 2','Other 3','Other 4'],P='Passport Photo',B='Bank Passbook';
-const F={email:'Email ID',firm:'Firm Name',address:'Firm Address (Pincode ke saath)',loan:'Loan / CC Limit Amount',gstuser:'GST Username',gstpass:'GST Password',account:'Account number (pata ho to)',itr:'Kaunsi ITR chahiye',income:'Kitni income dikhani hai',years:'Kitne saal ki ITR'};
-const C={ITR:[[...ID,B,P,'Others'],['itr','income','years','account']],
+const F={email:'Email ID',firm:'Firm Name / Business Name',address:'Firm Address (Pincode ke saath)',loan:'Loan / CC Limit Amount',gstuser:'GST Username',gstpass:'GST Password',account:'Account number (pata ho to)',itr:'Kaunsi ITR chahiye',income:'Kitni income dikhani hai',years:'Kitne saal ki ITR'};
+const C={ITR:[[...ID,B,P,'Others'],['firm','itr','income','years','account']],
 'FSSAI Food Licence':[[...ID,P,...O],['email','firm','address']],
 'MSME Udyam':[[...ID,B,...O],['email','account','firm','address']],
 'GST Return':[O,['gstuser','gstpass']],
@@ -100,17 +105,29 @@ async function load(){try{files=(await call({action:'list'})).files}catch(e){ret
  const got=get('pdfseen')||{},nf=files.find(f=>f.paid&&f.pdf&&got[f.id]!==f.pdf);
  if(nf&&!$('pop')){got[nf.id]=nf.pdf;keep('pdfseen',got);beep();pop(nf.customer+': Aapki file complete hokar aa gayi hai','#17883f','📄 PDF dekhein',()=>tab(true))}
  const sig=JSON.stringify(files);if(sig!==last){last=sig;draws()}}
-const msgOf=f=>f.customer+(f.status==='Done'?' ki file complete ho gayi. Meri Files mein payment karein.':' ki file par kaam chal raha hai.');
-function bell(){const seen=get('seen')||{},rang=get('rang')||{},all=files.filter(f=>f.status!=='New'),unread=all.filter(f=>seen[f.id]!==f.status);
+// jo kaam poora ho gaya uska notification nahi dikhta
+const msgOf=f=>{const dl=get('dl')||{};
+ if(f.status==='In Process')return f.customer+' ki file par kaam chal raha hai.';
+ if(f.status!=='Done')return'';
+ if(!f.paid)return f.claimed?f.customer+': payment confirm ki ja rahi hai.':f.customer+' ki file complete ho gayi. Meri Files mein payment karein.';
+ return f.pdf&&dl[f.id]!==f.pdf?f.customer+': PDF aa gayi hai, Meri Files se download karein.':''};
+function bell(){
+ if(get('dl')===null)keep('dl',Object.fromEntries(files.filter(f=>f.paid&&f.pdf).map(f=>[f.id,f.pdf])));
+ const seen=get('seen')||{},rang=get('rang')||{},all=files.filter(f=>msgOf(f)),unread=all.filter(f=>seen[f.id]!==msgOf(f));
  $('cnt').hidden=!unread.length;$('cnt').textContent=unread.length;
  $('note').textContent='';all.forEach(f=>el('p',msgOf(f),$('note')));if(!all.length)el('p','Abhi koi notification nahi',$('note'));
- const fresh=unread.filter(f=>rang[f.id]!==f.status);if(!fresh.length)return;
- fresh.forEach(f=>rang[f.id]=f.status);keep('rang',rang);beep();
- if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>fresh.forEach(f=>r.showNotification('TaxNova',{body:msgOf(f),icon:'icon-192.png',tag:f.id,renotify:true,vibrate:[200,100,200]})))}
+ if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(l=>l.forEach(n=>{if(files.some(f=>f.id===n.tag&&!msgOf(f)))n.close()}));
+ const fresh=unread.filter(f=>rang[f.id]!==msgOf(f));if(!fresh.length)return;
+ fresh.forEach(f=>rang[f.id]=msgOf(f));keep('rang',rang);beep();
+ if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>fresh.forEach(f=>r.showNotification('TaxNova',{body:msgOf(f),icon:'icon-192.png',tag:f.id,vibrate:[200,100,200]})))}
 let ac;addEventListener('pointerdown',()=>{ac=ac||new AudioContext();ac.resume()});
 function beep(){navigator.vibrate&&navigator.vibrate(200);if(!ac)return;const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}
+
+const openPanel=()=>{if(!$('panel').hidden)return;$('panel').hidden=false;history.pushState({p:1},'')};
+addEventListener('popstate',()=>{$('panel').hidden=true});
+$('back').onclick=()=>history.back();
 $('bell').onclick=()=>{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();
- $('note').hidden=!$('note').hidden;const s=get('seen')||{};files.forEach(f=>s[f.id]=f.status);keep('seen',s);$('cnt').hidden=true;scrollTo(0,0)};
+ openPanel();const s=get('seen')||{};files.forEach(f=>s[f.id]=msgOf(f));keep('seen',s);$('cnt').hidden=true;scrollTo(0,0)};
 let last='',pending=null;
 function draws(){const h=$('hist');h.textContent='';const n={};files.forEach(f=>n[f.service]=(n[f.service]||0)+1);
  el('h3','Total files: '+files.length,h);el('p',Object.entries(n).map(([k,v])=>k+': '+v).join(', '),h);
@@ -120,7 +137,7 @@ function draws(){const h=$('hist');h.textContent='';const n={};files.forEach(f=>
   if(!f.paid&&f.pdf)el('p','🔒 Payment confirm hone ke baad PDF khulegi',c);
   if(f.status==='Done'&&!f.paid){const q=el('img','',c);q.src='qr.jpg';q.alt='Payment QR';const l=el('a','👉 💳 Pay karne ke liye yahan click karein',c);l.href='upi://pay?pa=Q189652357@ybl&pn=PhonePe&mode=02';l.className='pay';l.onclick=()=>{pending=f.id};el('p','UPI ID: Q189652357@ybl',c);
    if(f.claimed)el('p','⏳ Payment confirm ki ja rahi hai',c);
-   else if(!get('tap_'+f.id)){const s=el('p','QR scan karke payment ki? Yahan tap karein',c);s.style.cssText='font-size:13px;text-decoration:underline;text-align:center';s.onclick=()=>{keep('tap_'+f.id,1);last='';draws()}}
+   else if(!get('tap_'+f.id)){const s=el('p','QR scan karke payment ki? Yahan tap karein',c);s.textContent='👆 QR par payment karne ke baad YAHAN TAP KAREIN';s.style.cssText='background:#f28b82;color:#000;font-size:18px;font-weight:800;text-align:center;padding:16px;border-radius:10px;cursor:pointer';c.insertBefore(s,c.querySelector('img'));s.onclick=()=>{keep('tap_'+f.id,1);last='';draws()}}
    else{const k=el('button','✅ Maine payment kar di',c);k.onclick=async()=>{busy('TaxNova ko bata rahe hain…');try{await call({action:'claim',id:f.id});await load()}catch(e){pop(e.message,'#d92d20')}busy()}}}
  })})}
 async function showPdfs(f,card,btn){btn.disabled=true;$('msg').textContent='PDF dhoondh rahe hain…';
@@ -128,7 +145,7 @@ async function showPdfs(f,card,btn){btn.disabled=true;$('msg').textContent='PDF 
   card.querySelectorAll('.pdf').forEach(x=>x.remove());
   list.forEach(x=>{const b=el('button','⬇ '+x.name,card);b.className='pdf';b.onclick=async()=>{$('msg').textContent='Download ho raha hai…';
    try{const r=await call({action:'pdf',id:f.id,pdf:x.id});const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))],{type:r.mime}));a.download=r.name;a.click();$('msg').textContent='Download ho gaya'}
+    a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))],{type:r.mime}));a.download=r.name;a.click();const dl=get('dl')||{};dl[f.id]=f.pdf;keep('dl',dl);bell();$('msg').textContent='Download ho gaya'}
    catch(e){$('msg').textContent=e.message}}})}catch(e){$('msg').textContent=e.message}
  btn.disabled=false}
 function tab(t){$('form').hidden=t;$('hist').hidden=!t;if(t)load()}
