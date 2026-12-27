@@ -1,0 +1,20 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaxNova Agent App</title>
+<meta property="og:title" content="TaxNova Agent App aa gaya! 🎉">
+<meta property="og:description" content="Tap karke install karein">
+<meta property="og:image" content="https://taxnovaindia.github.io/Taxnova/invite.jpg">
+<meta property="og:url" content="https://taxnovaindia.github.io/Taxnova/invite.html">
+<link rel="manifest" href="manifest.json">
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b2560;color:#fff;text-align:center;padding:20px}img{width:100%;max-width:520px;border-radius:14px}
+a,button{display:block;box-sizing:border-box;width:100%;max-width:520px;margin:14px auto;padding:16px;border:0;border-radius:10px;font-size:18px;font-weight:700;text-decoration:none;background:#17883f;color:#fff}a{background:#fff;color:#0b2560}</style></head><body>
+<img src="invite.jpg" alt="TaxNova Agent App">
+<h2>Welcome to TaxNova</h2>
+<button id="in">📲 App Install karein</button>
+<p id="tip" hidden>Chrome mein upar 3 dot (⋮) dabayein, phir "Add to Home screen" → "Install". Pehle se install hai to home screen ke TaxNova icon se kholein.</p>
+<a href="./">App kholein</a>
+<script>
+let p=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e});
+document.getElementById('in').onclick=()=>{if(p){p.prompt();p=null}else document.getElementById('tip').hidden=false};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
