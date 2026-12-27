@@ -13,6 +13,7 @@ button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}bu
 #abt{margin:0 0 0 auto;width:auto;flex:none;background:none;padding:0;font-size:10px;font-weight:600;line-height:1.3}header #abt img{width:40px;height:40px;border-radius:50%;border:2px solid #f5b81c;background:#fff;display:block;margin:0 auto 3px}header>div{min-width:0}header #bell{flex:none}#pop{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px}#pop div{background:#fff;border-radius:12px;padding:20px;max-width:360px;width:100%;text-align:center}#bell{margin:0;width:auto;position:relative;background:none;font-size:26px;padding:4px}#cnt{position:absolute;top:0;right:-2px;background:#d92d20;color:#fff;border-radius:10px;font-size:12px;padding:1px 6px}
 .pay{display:block;text-align:center;background:#0b2560;color:#fff;padding:12px;border-radius:8px;font-weight:700;text-decoration:none}
 .spin{width:54px;height:54px;border:6px solid #d6e6ff;border-top-color:#17883f;border-radius:50%;margin:0 auto 12px;animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}#busy{position:fixed;inset:0;background:#0009;z-index:9;display:flex;align-items:center;justify-content:center}#busy>div{background:#fff;border-radius:12px;padding:24px;text-align:center;font-weight:700;max-width:280px}
+@media (pointer:fine){main{max-width:640px}input[type=file]{border:2px dashed #0b2560;padding:22px;cursor:pointer}#boxes label::after{content:' (yahan file drag karke chhodein)';font-weight:400;font-size:13px}}
 </style></head><body>
 <header><img src="icon-192.png" alt=""><div><b>TaxNova</b><br><small>Smart Solution For A Complex Tax World</small></div><button id="abt"><img src="icon-192.png" alt="TaxNova"><span>Company Profile<br>(Detail)</span></button><button id="bell" aria-label="Notifications">🔔<span id="cnt" hidden></span></button></header>
 <main>
@@ -59,6 +60,7 @@ S.forEach(s=>$('sv').add(new Option(s)));
 function draw(){const[d,f]=cfg();$('other').hidden=$('sv').value!=='Other';
  $('boxes').innerHTML=f.map(k=>`<label>${F[k]}</label>`+(PICK[k]?`<select id="f_${k}">${PICK[k].map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="f_${k}">`)).join('')+d.map((n,i)=>`<label>${n}</label><input type="file" id="d${i}" accept="image/*,application/pdf" ${n==='Others'?'multiple':''}>`).join('')}
 $('sv').onchange=draw;draw();
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{if(e.target.type!=='file')e.preventDefault()});
 let me=null,shared=[],files=[];
 const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
