@@ -13,8 +13,21 @@ a,button{display:block;box-sizing:border-box;width:100%;max-width:520px;margin:1
 <p id="tip" hidden style="max-width:520px;margin:14px auto;font-size:16px;line-height:1.6"><span style="color:#ff4d4d;font-size:26px;font-weight:800">NOTE:</span> Chrome में ऊपर 3 डॉट (⋮) दबाएँ, फिर "Add to Home screen" → "Install"। पहले से इंस्टॉल है तो होम स्क्रीन के TaxNova आइकन से खोलें।</p>
 <a href="./">App kholein</a>
 <script>
-let p=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();p=e});
-document.getElementById('in').onclick=()=>{if(p){p.prompt();p=null}else document.getElementById('tip').hidden=false};
+document.getElementById('in').onclick=()=>{document.getElementById('tip').hidden=false};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
-</script></body></html>
+</script><script>
+(()=>{if(matchMedia('(display-mode: standalone)').matches)return;
+ let ev=null,box=null;
+ const make=()=>{if(box)return box;box=document.createElement('div');
+  box.style.cssText='position:fixed;inset:0;z-index:99;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px';
+  box.innerHTML='<div style="background:#fff;color:#0b2560;border-radius:18px;padding:22px;max-width:340px;width:100%;text-align:center;font-family:system-ui,sans-serif"><img src="icon-192.png" style="width:84px;border-radius:18px"><h2 style="margin:10px 0">TaxNova App</h2><p id="ib-t" style="font-size:17px;line-height:1.6"></p><button id="ib-go" style="width:100%;padding:16px;border:0;border-radius:12px;background:#17883f;color:#fff;font-size:20px;font-weight:800"></button><button id="ib-x" style="width:100%;margin-top:10px;padding:8px;border:0;background:none;color:#667;font-size:14px">बाद में</button></div>';
+  document.body.append(box);box.querySelector('#ib-x').onclick=()=>{box.remove();box=null};return box};
+ const show=(text,label,fn)=>{const b=make();b.querySelector('#ib-t').textContent=text;const g=b.querySelector('#ib-go');g.textContent=label;g.onclick=fn};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;
+  show('नीचे हरा बटन दबाएँ, फिर "Install" दबाएँ।','📲 App Install करें',async()=>{ev.prompt();await ev.userChoice;box&&box.remove();box=null})});
+ addEventListener('appinstalled',()=>{show('✅ ऐप इंस्टॉल हो रही है। थोड़ी देर में होम स्क्रीन पर TaxNova का आइकन देखें।','ठीक है',()=>{box.remove();box=null})});
+ if(/Android/.test(navigator.userAgent))setTimeout(()=>{if(ev||box)return;
+  show('Install बटन के लिए Chrome में खोलें। पहले से इंस्टॉल है तो होम स्क्रीन के TaxNova आइकन से खोलें।','Chrome में खोलें',()=>{location.href='intent://taxnovaindia.github.io/Taxnova/invite.html#Intent;scheme=https;package=com.android.chrome;end'})},3500);
+})();
+</script>
+</body></html>
