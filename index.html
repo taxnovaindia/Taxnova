@@ -1,82 +1,55 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TaxNova</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b2560">
-<style>
-body{margin:0;font-family:system-ui,sans-serif;background:#eef4ff;color:#0b2560}
-header{background:#0b2560;color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center;border-bottom:4px solid #f5b81c}
-header img{width:44px;border-radius:10px}main{padding:16px;max-width:520px;margin:auto}
-label{display:block;margin:12px 0 4px;font-weight:600}
-input,select,button{box-sizing:border-box;width:100%;padding:12px;font-size:16px;border:1px solid #b8c7e6;border-radius:8px;background:#fff;color:#0b2560}
-button{background:#17883f;color:#fff;border:0;font-weight:700;margin-top:18px}button:disabled{opacity:.5}
-.ck{display:flex;gap:8px;font-weight:400}.ck input{width:auto}[hidden]{display:none!important}#msg{font-weight:700;margin-top:14px}
-.nav{display:flex;gap:8px}.nav button{margin:0 0 8px;background:#0b2560}.card{background:#fff;border-radius:10px;padding:12px;margin-top:10px}#note{background:#fff3cd;padding:10px;border-radius:8px}.card img{width:100%}
-#abt{margin:0 0 0 auto;width:auto;flex:none;background:none;padding:0;font-size:10px;font-weight:600;line-height:1.3}header #abt img{width:40px;height:40px;border-radius:50%;border:2px solid #f5b81c;background:#fff;display:block;margin:0 auto 3px}header>div{min-width:0}header #bell{flex:none}#pop{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px}#pop div{background:#fff;border-radius:12px;padding:20px;max-width:360px;width:100%;text-align:center}#bell{margin:0;width:auto;position:relative;background:none;font-size:26px;padding:4px}#cnt{position:absolute;top:0;right:-2px;background:#d92d20;color:#fff;border-radius:10px;font-size:12px;padding:1px 6px}
-.pay{display:block;text-align:center;background:#0b2560;color:#fff;padding:12px;border-radius:8px;font-weight:700;text-decoration:none}
-.spin{width:54px;height:54px;border:6px solid #d6e6ff;border-top-color:#17883f;border-radius:50%;margin:0 auto 12px;animation:sp .9s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}#busy{position:fixed;inset:0;background:#0009;z-index:9;display:flex;align-items:center;justify-content:center}#busy>div{background:#fff;border-radius:12px;padding:24px;text-align:center;font-weight:700;max-width:280px}
-@media (pointer:fine){main{max-width:640px}input[type=file]{border:2px dashed #0b2560;padding:22px;cursor:pointer}#boxes label::after{content:' (yahan file drag karke chhodein)';font-weight:400;font-size:13px}}
-#panel{position:fixed;inset:0;z-index:8;background:#eef4ff;overflow-y:auto;animation:in .25s ease-out}@keyframes in{from{transform:translateX(100%)}}
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaxNova Owner</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b2560">
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#eef4ff;color:#0b2560}header{background:#0b2560;color:#fff;padding:14px;display:flex;gap:10px;align-items:center;border-bottom:4px solid #f5b81c}header img{width:42px;border-radius:50%;background:#fff}
+main{padding:14px;max-width:560px;margin:auto}button,input{box-sizing:border-box;width:100%;padding:12px;font-size:16px;border-radius:8px;border:1px solid #b8c7e6;margin-top:8px}button{background:#17883f;color:#fff;border:0;font-weight:700}
+.card{background:#fff;border-radius:10px;padding:12px;margin-top:10px}.card p{margin:6px 0}[hidden]{display:none!important}header #al{margin:0 0 0 auto;width:46px;height:46px;padding:0;border-radius:50%;background:#dbeafe;position:relative;display:flex;align-items:center;justify-content:center}#cnt{position:absolute;top:-3px;right:-3px;background:#d92d20;color:#fff;border-radius:10px;font-size:12px;padding:1px 6px}#panel{position:fixed;inset:0;z-index:8;background:#eef4ff;overflow-y:auto;animation:in .25s ease-out}@keyframes in{from{transform:translateX(100%)}}
 #ph{position:sticky;top:0;display:flex;align-items:center;gap:12px;background:#0b2560;color:#fff;padding:14px;font-size:20px;font-weight:700}
 #panel #back{width:auto;margin:0;padding:4px 14px;background:none;color:#fff;border:0;font-size:26px}
 #panel #note{display:block;background:none;padding:12px;max-width:560px;margin:auto}#note>*{display:block;background:#fff;color:#0b2560;border-left:5px solid #17883f;border-radius:10px;padding:14px;margin:0 0 10px}
-</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Hind:wght@400&display=swap">
-</head><body>
-<header><img src="icon-192.png" alt=""><div><b>TaxNova</b><br><small>Smart Solution For A Complex Tax World</small></div><button id="abt"><img src="icon-192.png" alt="TaxNova"><span>Company Profile<br>(Detail)</span></button><button id="bell" aria-label="Notifications">🔔<span id="cnt" hidden></span></button></header>
+header #menu{width:auto;margin:0;padding:0 6px;background:none;border:0;color:#fff;font-size:28px}#side,#ag{position:fixed;inset:0;z-index:9;animation:l .25s ease-out}@keyframes l{from{transform:translateX(-100%)}}#side{background:#0007}#side>div{background:#fff;width:75%;max-width:300px;height:100%;padding:16px}#ag{background:#eef4ff;overflow-y:auto;padding:14px}#ag a{display:inline-block;margin-right:16px;color:#17883f;font-weight:700}
+</style></head><body>
+<header><button id="menu" aria-label="Menu">☰</button><img src="icon-192.png" alt=""><b>TaxNova Owner</b><button id="al" aria-label="Notifications"><svg viewBox="0 0 24 24" width="24" height="24" fill="#0b2560"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg><span id="cnt" hidden></span></button></header><div id="side" hidden><div><h3>TaxNova</h3><button id="goag">👥 Agents</button></div></div><div id="ag" hidden><button id="agback">← Back</button><h2 id="agh">Agents</h2><div id="aglist"></div></div>
 <main>
-<section id="about" class="card" hidden><h2>TaxNova</h2><p><b>Smart Solution For A Complex Tax World</b><br>Your Trust, Our Responsibility</p>
-<p>TaxNova ek Tax &amp; Business Consultancy hai, Jaipur, Rajasthan se. Pan India services.</p>
-<h3>Personal &amp; Tax Services</h3><p>Income Tax Return (ITR), PAN Card Services, GST Registration &amp; Returns, Digital Signature (DSC)</p>
-<h3>Business Services</h3><p>MSME / Udyam Registration, FSSAI Registration, Business Registration, Trademark &amp; ISO</p>
-<h3>Documentation &amp; Other</h3><p>Project Report &amp; Balance Sheet, Accounting, Trust &amp; NGO Registration, Other Online Services</p>
-<h3>Kaam kaise hota hai</h3><ol><li>Service chunkar documents bhejein</li><li>Status aur notification app mein dekhein</li><li>File complete hone par payment karein</li><li>PDF app mein download karein</li></ol>
-<p><a class="pay" href="tel:+917665694480">📞 Call: 76656 94480</a></p><p><a class="pay" href="https://wa.me/917665694480">💬 WhatsApp karein</a></p></section>
-<section id="reg" hidden>
-<label>Aapka naam</label><input id="an">
-<label>Aapka mobile number</label><input id="am" inputmode="numeric" maxlength="10">
-<label>Email (zaroori nahi)</label><input id="ae" type="email">
-<button id="save">Save karein</button></section>
-<section id="up" hidden>
-<p id="who"></p><button id="pn" hidden>🔔 Phone notification chalu karein</button>
-<div class="nav"><button id="t1">Nayi File</button><button id="t2">Meri Files</button></div>
-<p style="margin:4px 0 12px;padding:12px 14px;background:#fff;border-radius:12px;box-shadow:0 1px 5px #0b256018;font:400 15px/1.7 Hind,system-ui,sans-serif;color:#3a466b"><b style="font-family:'Baloo 2',system-ui,sans-serif;font-weight:700;font-size:18px;color:#d92d20;margin-right:5px">NOTE:</b>साफ़ डॉक्यूमेंट, जल्दी काम! फोटो सीधी और साफ़ भेजें, और एक फोटो में एक ही डॉक्यूमेंट रखें, ताकि आपकी फ़ाइल न अटके।</p>
-<div id="form">
-<label>Service</label><select id="sv"></select><input id="other" placeholder="Service ka naam likhein" hidden>
-<label>Customer naam</label><input id="cn">
-<label>Customer mobile number</label><input id="cm" inputmode="numeric" maxlength="10">
-<p id="shared"></p><div id="boxes"></div>
-<label class="ck"><input type="checkbox" id="ok">Customer ki sahmati se bhej raha hoon</label>
-<button id="send">Documents bhejein</button></div>
-<div id="hist" hidden></div></section>
-<div id="msg" role="status"></div></main>
-<div id="panel" hidden><div id="ph"><button id="back" aria-label="Wapas">←</button>Notifications</div><div id="note"></div></div>
+<div id="login" hidden><p>Enter your secret Owner code</p><input id="code" type="password"><button id="go">Open</button></div>
+<div id="home" hidden><div id="sum"></div><div id="list"></div></div>
+<p id="msg"></p></main><div id="panel" hidden><div id="ph"><button id="back" aria-label="Back">←</button>Notifications</div><div id="note"></div></div>
 <script>
 const API='https://script.google.com/macros/s/AKfycbyOv8YiSkp2GefGvaMV_h0uleYPovRce_aqhU-ttZOO88WnPnBiE-dO2eRdaDzWbUG8Kw/exec';
 const $=id=>document.getElementById(id);
-const S=['ITR','PAN Card','GST Registration','GST Return','DSC','MSME Udyam','FSSAI Food Licence','Business Registration','Trademark','ISO','Project Report','Balance Sheet','Accounting','Trust NGO Registration','Other'];
-const ID=['PAN Card','Aadhaar Front','Aadhaar Back'],O=['Other 1','Other 2','Other 3','Other 4'],P='Passport Photo',B='Bank Passbook';
-const F={email:'Email ID',firm:'Firm Name / Business Name',address:'Firm Address (Pincode ke saath)',loan:'Loan / CC Limit Amount',gstuser:'GST Username',gstpass:'GST Password',account:'Account number (pata ho to)',itr:'Kaunsi ITR chahiye',income:'Kitni income dikhani hai',years:'Kitne saal ki ITR'};
-const C={ITR:[[...ID,B,P,'Others'],['firm','itr','income','years','account']],
-'FSSAI Food Licence':[[...ID,P,...O],['email','firm','address']],
-'MSME Udyam':[[...ID,B,...O],['email','account','firm','address']],
-'GST Return':[O,['gstuser','gstpass']],
-'Project Report':[[...ID,...O],['email','firm','address']],
-'Balance Sheet':[[...ID,...O],['firm','loan']],
-'GST Registration':[[...ID,B,'Bijli Bill','Rent Agreement',P,...O],['email','account','firm','address']]};
-const PICK={itr:['Pata nahi','ITR-1','ITR-2','ITR-3','ITR-4','ITR-5','ITR-6','ITR-7'],years:[1,2,3,4,5]};
-const cfg=()=>C[$('sv').value]||[[...ID,...O],[]];
-S.forEach(s=>$('sv').add(new Option(s)));
-function draw(){const[d,f]=cfg();$('other').hidden=$('sv').value!=='Other';
- $('boxes').innerHTML=f.map(k=>`<label>${F[k]}</label>`+(PICK[k]?`<select id="f_${k}">${PICK[k].map(v=>`<option>${v}</option>`).join('')}</select>`:`<input id="f_${k}">`)).join('')+d.map((n,i)=>`<label>${n}</label><input type="file" id="d${i}" accept="image/*,application/pdf" ${n==='Others'?'multiple':''}>`).join('')}
-$('sv').onchange=draw;draw();
-addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{if(e.target.type!=='file')e.preventDefault()});
-let me=null,shared=[],files=[];
-const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-me=get('agent');
-function pop(text,color,btn,fn){const o=el('div','',document.body);o.id='pop';const d=el('div','',o);const p=el('p',text,d);p.style.color=color;p.style.fontWeight=700;
- if(btn){const b=el('button',btn,d);b.onclick=()=>{o.remove();fn()}}const x=el('button','Band karein',d);x.style.background='#0b2560';x.onclick=()=>o.remove()}
-$('abt').onclick=()=>{$('about').hidden=!$('about').hidden;scrollTo(0,0)};
-function busy(text){$('busy')?.remove();if(!text)return;const o=el('div','',document.body);o.id='busy';const d=el('div','',o);el('div','',d).className='spin';el('p',text,d)}
-const call=async body=>{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({agent:me,...body})})).json();if(!r.ok)throw Error(r.error);return r};
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let code=get('code'),last='',ac;
+const el=(t,x,p)=>{const e=document.createElement(t);e.textContent=x;p.append(e);return e};
+const call=async b=>{const r=await(await fetch(API,{method:'POST',body:JSON.stringify({action:'owner',code,agent:{},...b})})).json();if(!r.ok)throw Error(r.error);return r};
+function show(){$('login').hidden=!!code;$('home').hidden=!code;if(code)load()}
+$('go').onclick=()=>{code=$('code').value.trim().split('admin=').pop();keep('code',code);$('msg').textContent='Loading…';show()};
+function beep(){navigator.vibrate&&navigator.vibrate(300);if(!ac)return;const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+1.2)}
+function showAgents(list){$('agh').textContent='Agents ('+list.length+')';$('aglist').textContent='';
+ list.forEach(a=>{const c=el('div','',$('aglist'));c.className='card';el('b',a.name+(a.blocked?' (Blocked)':a.pending?' (⏳ Pending)':''),c);
+  const act=(label,cmd,color)=>{const b=el('button',label,c);b.style.background=color;b.onclick=async()=>{if(!confirm(a.name+' '+a.mobile+': '+label+'?'))return;b.disabled=true;try{await call({cmd,mobile:a.mobile});last='';load()}catch(e){alert(e.message);b.disabled=false}}};
+  if(a.pending||a.blocked)act('✅ Unblock','approve','#17883f');if(!a.blocked)act('🚫 Block','block','#d92d20');
+  el('p',a.mobile+(a.joined?' | Joined: '+new Date(a.joined).toLocaleDateString('en-IN'):''),c);
+  const t=el('a','📞 Call',c);t.href='tel:'+a.mobile;const w=el('a','💬 WhatsApp',c);w.href='https://wa.me/91'+a.mobile});
+ const old=get('agents'),seen=(old||'').split(','),fresh=old===null?[]:list.filter(a=>!seen.includes(a.mobile));keep('agents',list.map(a=>a.mobile).join(','));
+ newAgents=list.filter(a=>Date.now()-a.joined<172800000);if(!fresh.length)return;beep();
+ if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>fresh.forEach(a=>r.showNotification('New Agent',{body:a.name+' ('+a.mobile+')',icon:'icon-192.png',tag:'agent'+a.mobile,vibrate:[500,200,500,200,500]})))}
+let newAgents=[];
+$('menu').onclick=()=>{$('side').hidden=false};$('side').onclick=e=>{if(e.target.id==='side')$('side').hidden=true};
+$('goag').onclick=()=>{$('side').hidden=true;$('ag').hidden=false;history.pushState({a:1},'')};
+$('agback').onclick=()=>history.back();addEventListener('popstate',()=>{$('ag').hidden=true});
+function alertNew(files){const old=get('ids'),seen=(old||'').split(',');
+ const fresh=old===null?[]:files.filter(f=>!seen.includes(f.id));keep('ids',files.map(f=>f.id).join(','));if(!fresh.length)return;beep();
+ if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>fresh.forEach(f=>r.showNotification('New file: '+f.customer,{body:f.agent+' ('+f.mobile+') - '+f.service,icon:'icon-192.png',tag:f.id,vibrate:[200,100,200]})))}
+async function load(){let files;try{const res=await call({cmd:'list'});files=res.files;showAgents(res.agents)}catch(e){$('msg').textContent=e.message;if(e.message==='Invalid link'){code=null;keep('code','');$('login').hidden=false;$('home').hidden=true;$('msg').textContent='Wrong code'}return}
+ $('msg').textContent='';alertNew(files);setupPush();
+ const todo=files.filter(f=>f.status==='New'||f.claimed&&!f.paid);$('cnt').hidden=!todo.length;$('cnt').textContent=todo.length;$('note').textContent='';todo.forEach(f=>{const d=el('div','',$('note'));d.className='card';d.textContent=(f.claimed&&!f.paid?'💰 Check payment: ':'📄 New file: ')+f.customer+' - '+f.agent});newAgents.forEach(a=>{const d=el('div','👤 New agent: '+a.name+' - '+a.mobile,$('note'));d.className='card'});if(!todo.length&&!newAgents.length)el('p','No new notifications',$('note'));const sig=JSON.stringify(files);if(sig===last)return;last=sig;
+ $('sum').textContent='';el('p','Total: '+files.length+' | New: '+files.filter(f=>f.status==='New').length+' | Payments to check: '+files.filter(f=>f.claimed&&!f.paid).length,$('sum'));
+ $('list').textContent='';files.forEach(f=>{const c=el('div','',$('list'));c.className='card';
+  el('b',f.customer+' - '+f.service,c);el('p','Agent: '+f.agent+' ('+f.mobile+')',c);el('p',f.date+' | '+f.status+(f.paid?' | ✅ Payment received':f.claimed?' | 🔔 Payment reported':''),c);
+  if(f.status!=='Done')return;
+  if(!f.paid){const b=el('button','✅ Payment Received',c);b.onclick=async()=>{if(!confirm(f.customer+': has the money arrived?'))return;b.disabled=true;try{await call({cmd:'paid',id:f.id});load()}catch(e){$('msg').textContent=e.message;b.disabled=false}}}
+  el('p',f.pdf?'PDF already sent. Send more:':'Send PDF:',c);const i=el('input','',c);i.type='file';i.accept='application/pdf';i.multiple=true;
+  i.onchange=async()=>{i.disabled=true;try{for(const x of i.files){alertText(c,x.name+' sending…');const data=await new Promise(r=>{const d=new FileReader();d.onload=()=>r(d.result.split(',')[1]);d.readAsDataURL(x)});await call({cmd:'pdf',id:f.id,name:x.name,data});alertText(c,'✅ '+x.name+' sent')}}catch(e){alertText(c,e.message)}i.disabled=false}})}
+function alertText(c,t){el('p',t,c)}
 
 // phone band app notification
 const FB={apiKey:'AIzaSyD5GziNG-WLZfHqqYhvJ9Bs2Zc6WynZFwY',projectId:'tex-nova',messagingSenderId:'849296129371',appId:'1:849296129371:web:4c82c6fa57ccbe4974ee7e'};
@@ -84,115 +57,17 @@ const VAPID='BNds_0XhpUfGGsPmzy5BRwcbLI4uOK01NP2H1jboV8eaYKV3zWSdrSaHc-uSnXSnaKc
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 async function setupPush(){if(!window.Notification||Notification.permission!=='granted'||window.pushDone)return;window.pushDone=true;
  try{const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-';await addScript(base+'app-compat.js');await addScript(base+'messaging-compat.js');
-  let token=localStorage.getItem('push_agent');
+  let token=localStorage.getItem('push_owner');
   if(!token){await new Promise(r=>{const q=indexedDB.deleteDatabase('firebase-messaging-database');q.onsuccess=q.onerror=q.onblocked=r})}
   firebase.initializeApp(FB);const reg=await navigator.serviceWorker.ready;
   if(!token)token=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
-  await call({action:'push',token});localStorage.setItem('push_agent',token)
+  await call({cmd:'push',token});localStorage.setItem('push_owner',token)
  }catch(e){window.pushDone=false;console.log(e)}}
 async function askPush(){if(window.Notification&&Notification.permission==='default')await Notification.requestPermission();await setupPush()}
-function show(){$('reg').hidden=!!me;$('up').hidden=!me;if(!me)return;
- if(!me.key){me.key=crypto.randomUUID();keep('agent',me)}
- $('pn').hidden=!window.Notification||Notification.permission!=='default';setupPush();
- $('who').textContent='Agent: '+me.name+' ('+me.mobile+')';load()}
-const mob=v=>/^[6-9]\d{9}$/.test(v);
-$('save').onclick=()=>{const name=$('an').value.trim(),mobile=$('am').value.trim();
- if(!name||!mob(mobile))return $('msg').textContent='Naam aur sahi mobile number bharein';
- me={name,mobile,email:$('ae').value.trim()};keep('agent',me);$('msg').textContent='';show()};
-const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
-async function load(){try{files=(await call({action:'list'})).files}catch(e){return $('msg').textContent=e.message}
- bell();
- const ps=get('paidseen')||{},np=files.find(f=>f.paid&&!ps[f.id]);
- if(np&&!$('pop')){ps[np.id]=1;keep('paidseen',ps);beep();pop('✅ '+np.customer+': Aapka payment safaltapoorvak mil gaya','#17883f')}
- const got=get('pdfseen')||{},nf=files.find(f=>f.paid&&f.pdf&&got[f.id]!==f.pdf);
- if(nf&&!$('pop')){got[nf.id]=nf.pdf;keep('pdfseen',got);beep();pop(nf.customer+': Aapki file complete hokar aa gayi hai','#17883f','📄 PDF dekhein',()=>tab(true))}
- const sig=JSON.stringify(files);if(sig!==last){last=sig;draws()}}
-// jo kaam poora ho gaya uska notification nahi dikhta
-const msgOf=f=>{const dl=get('dl')||{};
- if(f.status==='In Process')return f.customer+' ki file par kaam chal raha hai.';
- if(f.status!=='Done')return'';
- if(!f.paid)return f.claimed?f.customer+': payment confirm ki ja rahi hai.':f.customer+' ki file complete ho gayi. Meri Files mein payment karein.';
- return f.pdf&&dl[f.id]!==f.pdf?f.customer+': PDF aa gayi hai, Meri Files se download karein.':''};
-function bell(){
- if(get('dl')===null)keep('dl',Object.fromEntries(files.filter(f=>f.paid&&f.pdf).map(f=>[f.id,f.pdf])));
- const seen=get('seen')||{},rang=get('rang')||{},all=files.filter(f=>msgOf(f)),unread=all.filter(f=>seen[f.id]!==msgOf(f));
- $('cnt').hidden=!unread.length;$('cnt').textContent=unread.length;
- $('note').textContent='';all.forEach(f=>el('p',msgOf(f),$('note')));if(!all.length)el('p','Abhi koi notification nahi',$('note'));
- if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.getNotifications()).then(l=>l.forEach(n=>{if(files.some(f=>f.id===n.tag&&!msgOf(f)))n.close()}));
- const fresh=unread.filter(f=>rang[f.id]!==msgOf(f));if(!fresh.length)return;
- fresh.forEach(f=>rang[f.id]=msgOf(f));keep('rang',rang);beep();
- if(window.Notification&&Notification.permission==='granted')navigator.serviceWorker.ready.then(r=>fresh.forEach(f=>r.showNotification('TaxNova',{body:msgOf(f),icon:'icon-192.png',tag:f.id,vibrate:[200,100,200]})))}
-let ac;addEventListener('pointerdown',()=>{ac=ac||new AudioContext();ac.resume()});
-function beep(){navigator.vibrate&&navigator.vibrate(200);if(!ac)return;const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}
 
 const openPanel=()=>{if(!$('panel').hidden)return;$('panel').hidden=false;history.pushState({p:1},'')};
 addEventListener('popstate',()=>{$('panel').hidden=true});
 $('back').onclick=()=>history.back();
-$('bell').onclick=()=>{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();
- openPanel();const s=get('seen')||{};files.forEach(f=>s[f.id]=msgOf(f));keep('seen',s);$('cnt').hidden=true;scrollTo(0,0)};
-let last='',pending=null;
-function draws(){const h=$('hist');h.textContent='';const n={};files.forEach(f=>n[f.service]=(n[f.service]||0)+1);
- el('h3','Total files: '+files.length,h);el('p',Object.entries(n).map(([k,v])=>k+': '+v).join(', '),h);
- Object.keys(n).forEach(s=>{el('h3',s,h);files.filter(f=>f.service===s).forEach(f=>{const c=el('div','',h);c.className='card';
-  el('b',f.customer,c);el('p',f.date+' | '+f.status+(f.paid?' | Screenshot bhej diya':''),c);
-  if(f.paid&&f.pdf){el('p','✅ Aapki file complete hokar aa gayi hai',c);const p=el('button','📄 PDF dekhein',c);p.onclick=()=>showPdfs(f,c,p)}
-  if(!f.paid&&f.pdf)el('p','🔒 Payment confirm hone ke baad PDF khulegi',c);
-  if(f.status==='Done'&&!f.paid){const q=el('img','',c);q.src='qr.jpg';q.alt='Payment QR';const l=el('a','👉 💳 Pay karne ke liye yahan click karein',c);l.href='upi://pay?pa=Q189652357@ybl&pn=PhonePe&mode=02';l.className='pay';l.onclick=()=>{pending=f.id};el('p','UPI ID: Q189652357@ybl',c);
-   if(f.claimed)el('p','⏳ Payment confirm ki ja rahi hai',c);
-   else if(!get('tap_'+f.id)){const s=el('p','QR scan karke payment ki? Yahan tap karein',c);s.textContent='👆 QR par payment karne ke baad YAHAN TAP KAREIN';s.style.cssText='background:#f28b82;color:#000;font-size:18px;font-weight:800;text-align:center;padding:16px;border-radius:10px;cursor:pointer';c.insertBefore(s,c.querySelector('img'));s.onclick=()=>{keep('tap_'+f.id,1);last='';draws()}}
-   else{const k=el('button','✅ Maine payment kar di',c);k.onclick=async()=>{busy('TaxNova ko bata rahe hain…');try{await call({action:'claim',id:f.id});await load()}catch(e){pop(e.message,'#d92d20')}busy()}}}
- })})}
-async function showPdfs(f,card,btn){btn.disabled=true;$('msg').textContent='PDF dhoondh rahe hain…';
- try{const{list}=await call({action:'pdfs',id:f.id});$('msg').textContent=list.length?'':'Abhi PDF nahi aayi';
-  card.querySelectorAll('.pdf').forEach(x=>x.remove());
-  list.forEach(x=>{const b=el('button','⬇ '+x.name,card);b.className='pdf';b.onclick=async()=>{$('msg').textContent='Download ho raha hai…';
-   try{const r=await call({action:'pdf',id:f.id,pdf:x.id});const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))],{type:r.mime}));a.download=r.name;a.click();const dl=get('dl')||{};dl[f.id]=f.pdf;keep('dl',dl);bell();$('msg').textContent='Download ho gaya'}
-   catch(e){$('msg').textContent=e.message}}})}catch(e){$('msg').textContent=e.message}
- btn.disabled=false}
-function tab(t){$('form').hidden=t;$('hist').hidden=!t;if(t)load()}
-$('pn').onclick=async()=>{await askPush();$('pn').hidden=true};
-$('t1').onclick=()=>tab(false);$('t2').onclick=()=>tab(true);
-async function shrink(file,max){const b=await createImageBitmap(file),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');
- c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);
- return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
-const b64=blob=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(blob)});
-async function pack(file,type){
- let img=file.type.startsWith('image/'),big=file,thumb='';
- if(img)try{big=await shrink(file,2200);thumb=await b64(await shrink(file,999))}catch(e){big=file;thumb='';
-  if(!file.size||file.size>35e6)throw Error(file.name+' kharab ya bahut badi hai, uska screenshot lekar lagayein')}
- return{type,mime:big.type||(/pdf$/i.test(file.name)?'application/pdf':'image/jpeg'),name:file.name,data:await b64(big),thumb}}
-$('send').onclick=async()=>{
- const service=$('sv').value==='Other'?$('other').value.trim():$('sv').value;
- const[d,f]=cfg(),list=shared.map(x=>[x,'auto']),fields={};
- d.forEach((n,i)=>[...$('d'+i).files].forEach(x=>list.push([x,n])));
- f.forEach(k=>fields[k]=$('f_'+k).value.trim());
- const gst=service==='GST Return';
- if(!service||!$('cn').value.trim()&&gst||!gst&&!mob($('cm').value)||!gst&&!list.length||gst&&(!fields.gstuser||!fields.gstpass)||!$('ok').checked)
-  return $('msg').textContent='Zaroori details, documents aur sahmati tick check karein';
- $('send').disabled=true;busy('Documents bhej rahe hain, app band na karein…');
- try{const up=[];for(const[x,t]of list)up.push(await pack(x,t));
-  const r=await call({service,mobile:$('cm').value,customer:$('cn').value.trim(),account:fields.account,fields,files:up});
-  await caches.delete('shared');shared=[];$('shared').textContent='';$('cn').value=$('cm').value='';$('ok').checked=false;draw();
-  $('msg').textContent='Bhej diya. Serial number: '+r.serial;load();
- }catch(e){$('msg').textContent='Nahi gaya: '+e.message}
- busy();$('send').disabled=false};
-(async()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
- if(location.search.includes('shared')){const c=await caches.open('shared');
-  for(const k of await c.keys()){const r=await c.match(k);shared.push(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')),{type:r.headers.get('content-type')}))}
-  $('shared').textContent=shared.length+' file WhatsApp se aa gayi hain'}
- show();setInterval(()=>{if(me&&!document.hidden)load()},20000);document.onvisibilitychange=()=>{if(document.hidden){if(pending){keep('tap_'+pending,1);pending=null;last=''}}else if(me)load()}})();
-</script><script>
-(()=>{if(matchMedia('(display-mode: standalone)').matches)return;
- let ev=null,box=null;
- const make=()=>{if(box)return box;box=document.createElement('div');
-  box.style.cssText='position:fixed;inset:0;z-index:99;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px';
-  box.innerHTML='<div style="background:#fff;color:#0b2560;border-radius:18px;padding:22px;max-width:340px;width:100%;text-align:center;font-family:system-ui,sans-serif"><img src="icon-192.png" style="width:84px;border-radius:18px"><h2 style="margin:10px 0">TaxNova App</h2><p id="ib-t" style="font-size:17px;line-height:1.6"></p><button id="ib-go" style="width:100%;padding:16px;border:0;border-radius:12px;background:#17883f;color:#fff;font-size:20px;font-weight:800"></button><button id="ib-x" style="width:100%;margin-top:10px;padding:8px;border:0;background:none;color:#667;font-size:14px">बाद में</button></div>';
-  document.body.append(box);box.querySelector('#ib-x').onclick=()=>{box.remove();box=null};return box};
- const show=(text,label,fn)=>{const b=make();b.querySelector('#ib-t').textContent=text;const g=b.querySelector('#ib-go');g.textContent=label;g.onclick=fn};
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;
-  show('नीचे हरा बटन दबाएँ, फिर "Install" दबाएँ।','📲 App Install करें',async()=>{ev.prompt();await ev.userChoice;box&&box.remove();box=null})});
- addEventListener('appinstalled',()=>{show('✅ ऐप इंस्टॉल हो रही है। थोड़ी देर में होम स्क्रीन पर TaxNova का आइकन देखें।','ठीक है',()=>{box.remove();box=null})});
-})();
-</script>
-</body></html>
+$('al').onclick=async()=>{ac=ac||new AudioContext();ac.resume();openPanel();await askPush();load()};
+navigator.serviceWorker.register('sw.js');setInterval(()=>{if(code)load()},20000);document.onvisibilitychange=()=>{if(code&&!document.hidden)load()};show();
+</script></body></html>
